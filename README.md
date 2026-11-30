@@ -78,6 +78,7 @@ Your antivirus MAY flag this application as malware. This is a known issue w/ ex
 
 ## Changelog
 
+- **API Active Match Fallback (v1.6)** Automatically falls back to `api.deadlock-api.com/v1/matches/active` (using your auto-detected Steam account ID) whenever Deadlock is running without `-condebug`, so live matches still show your hero, portrait, game mode, and match timer on Discord. Automatically yields back to `console.log` when `-condebug` is enabled
 - **Fully Dynamic Heroes & Portraits (v1.6)** Switched to the live `api.deadlock-api.com/v1/assets/heroes` endpoint and Discord Rich Presence external image URLs (`icon_hero_card`) so new and future heroes display their real names, hideout flavour text, VMDL aliases, and portraits automatically without manual Discord Developer Portal uploads. Added automatic background refresh when an unrecognized hero appears in `console.log`, plus a **Refresh Hero Data** system tray option
 - **Auto-Update** The app checks GitHub for new releases on startup and prompts you to update
 - **Linux Support** Full Linux support via Proton. Game detection, Steam library paths, and system tray all work on Linux

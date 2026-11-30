@@ -62,6 +62,15 @@ class LogWatcher:
         self._party_id: int | None = None
         self._party_members: set[int] = set()
 
+    @property
+    def has_active_log(self) -> bool:
+        """True when console.log exists and is open for tailing."""
+        return self._file_handle is not None and self.log_path.exists()
+
+    @property
+    def local_account_id(self) -> int | None:
+        return self._local_account_id
+
     def is_game_running(self) -> bool:
         """Check if Deadlock is running via tasklist (Windows) or pgrep (Linux/Mac)."""
         if os.name != "nt":

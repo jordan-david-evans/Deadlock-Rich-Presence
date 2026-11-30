@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
 # ── types ──────────────────────────────────────────────────────────────────────
 
 class HeroInfo(TypedDict, total=False):
+    id: int             # Numeric hero ID from Deadlock API (e.g. 1 for Infernus)
     name: str
     hideout_text: str   # maps to API field "hideout_rich_presence"
     asset_key: str      # Discord named-asset key, e.g. "hero_inferno"
@@ -42,7 +43,7 @@ class HeroInfo(TypedDict, total=False):
 
 # ── constants ──────────────────────────────────────────────────────────────────
 
-_CACHE_SCHEMA_VERSION = 2
+_CACHE_SCHEMA_VERSION = 3
 _CACHE_TTL_SECONDS = 24 * 60 * 60       # 24 hours
 _UNKNOWN_REFRESH_COOLDOWN = 5 * 60      # 5 minutes between unknown-hero refreshes
 _TIMEOUT_SECONDS = 10
@@ -132,6 +133,18 @@ _FALLBACK_ALIASES: dict[str, str] = {
     "yamato_v2":         "yamato",
 }
 
+_FALLBACK_IDS: dict[int, str] = {
+    1: "inferno", 2: "gigawatt", 3: "hornet", 4: "ghost", 6: "atlas",
+    7: "wraith", 8: "forge", 10: "chrono", 11: "dynamo", 12: "kelvin",
+    13: "haze", 14: "astro", 15: "bebop", 16: "nano", 17: "orion",
+    18: "krill", 19: "shiv", 20: "tengu", 25: "warden", 27: "yamato",
+    31: "lash", 35: "viscous", 50: "synth", 52: "mirage", 58: "viper",
+    60: "magician", 63: "vampirebat", 64: "drifter", 65: "priest", 66: "frank",
+    67: "bookworm", 69: "doorman", 72: "punkgoat", 76: "necro", 77: "fencer",
+    78: "deadpack", 79: "familiar", 80: "werewolf", 81: "unicorn", 84: "ratking",
+    85: "chessmaster", 86: "artist", 87: "nurse", 88: "baba",
+}
+
 
 # ── helpers ────────────────────────────────────────────────────────────────────
 
@@ -165,14 +178,16 @@ def _extract_vmdl_folders(models: dict | None) -> set[str]:
     return folders
 
 
-def _parse_api_heroes(heroes: list[dict]) -> tuple[dict[str, HeroInfo], dict[str, str]]:
+def _parse_api_heroes(heroes: list[dict]) -> tuple[dict[str, HeroInfo], dict[str, str], dict[int, str]]:
     """
     Parse the raw Deadlock API hero list into:
       - parsed: canonical codename -> HeroInfo
       - aliases: VMDL folder / display-name alias -> canonical codename
+      - id_map: numeric hero_id -> canonical codename
     """
     parsed: dict[str, HeroInfo] = {}
     aliases: dict[str, str] = {}
+    id_map: dict[int, str] = {}
 
     # Pass 1: canonical entries
     for hero in heroes:
@@ -198,13 +213,19 @@ def _parse_api_heroes(heroes: list[dict]) -> tuple[dict[str, HeroInfo], dict[str
         if not image_url and fallback_entry:
             image_url = fallback_entry.get("image_url", "")
 
-        parsed[codename] = HeroInfo(
+        info = HeroInfo(
             name=name,
             hideout_text=hideout_text,
             asset_key=class_name,
             image_url=image_url,
             codename=codename,
         )
+        raw_id = hero.get("id")
+        if isinstance(raw_id, int):
+            info["id"] = raw_id
+            id_map[raw_id] = codename
+
+        parsed[codename] = info
 
     # Pass 2: dynamic VMDL folder & display-name aliases from active playable heroes
     # (Skip disabled / placeholder heroes so they never clobber real heroes.)
@@ -231,7 +252,7 @@ def _parse_api_heroes(heroes: list[dict]) -> tuple[dict[str, HeroInfo], dict[str
         if name_slug and name_slug != codename and name_slug not in parsed:
             aliases.setdefault(name_slug, codename)
 
-    return parsed, aliases
+    return parsed, aliases, id_map
 
 
 # ── store ──────────────────────────────────────────────────────────────────────
@@ -257,6 +278,7 @@ class HeroDataStore:
         self._lock = threading.RLock()
         self._data: dict[str, HeroInfo] = dict(_FALLBACK)
         self._aliases: dict[str, str] = dict(_FALLBACK_ALIASES)
+        self._by_id: dict[int, str] = dict(_FALLBACK_IDS)
         self._last_refresh_attempt: float = 0.0
         self._refreshing: bool = False
 
@@ -306,6 +328,14 @@ class HeroDataStore:
                     self._refreshing = False
 
         threading.Thread(target=_worker, daemon=True, name="hero-refresh").start()
+
+    def codename_by_id(self, hero_id: int) -> str | None:
+        """Resolve a numeric hero_id (e.g. from /v1/matches/active) to its canonical codename."""
+        with self._lock:
+            codename = self._by_id.get(hero_id)
+        if codename is None:
+            self.refresh_if_unknown(f"id:{hero_id}")
+        return codename
 
     def resolve_codename(self, key: str) -> str | None:
         """Resolve a codename or VMDL alias to its canonical codename, or None if unknown."""
@@ -394,10 +424,18 @@ class HeroDataStore:
 
             heroes: dict[str, HeroInfo] = cached["heroes"]
             aliases: dict[str, str] = cached.get("aliases") or {}
+            raw_id_map: dict[str, str] = cached.get("id_map") or {}
+            id_map: dict[int, str] = {}
+            for k, v in raw_id_map.items():
+                try:
+                    id_map[int(k)] = v
+                except (ValueError, TypeError):
+                    continue
 
             with self._lock:
                 self._data = {**_FALLBACK, **heroes}
                 self._aliases = {**_FALLBACK_ALIASES, **aliases}
+                self._by_id = {**_FALLBACK_IDS, **id_map}
 
             logger.info("Loaded hero data from cache (%d heroes, %d aliases).", len(self._data), len(self._aliases))
             return True
@@ -438,7 +476,7 @@ class HeroDataStore:
             logger.warning("Hero API unavailable, using fallback data (%s).", last_err or "empty response")
             return False
 
-        parsed, aliases = _parse_api_heroes(heroes)
+        parsed, aliases, id_map = _parse_api_heroes(heroes)
         if not parsed:
             logger.warning("API returned no parseable heroes, using fallback.")
             return False
@@ -446,12 +484,13 @@ class HeroDataStore:
         with self._lock:
             self._data = {**_FALLBACK, **parsed}
             self._aliases = {**_FALLBACK_ALIASES, **aliases}
+            self._by_id = {**_FALLBACK_IDS, **id_map}
 
         logger.info("Loaded %d heroes (%d aliases) from API.", len(parsed), len(aliases))
-        self._save_cache(parsed, aliases)
+        self._save_cache(parsed, aliases, id_map)
         return True
 
-    def _save_cache(self, heroes: dict[str, HeroInfo], aliases: dict[str, str]) -> None:
+    def _save_cache(self, heroes: dict[str, HeroInfo], aliases: dict[str, str], id_map: dict[int, str]) -> None:
         try:
             self._cache_path.parent.mkdir(parents=True, exist_ok=True)
             payload = {
@@ -459,6 +498,7 @@ class HeroDataStore:
                 "fetched_at": time.time(),
                 "heroes": heroes,
                 "aliases": aliases,
+                "id_map": {str(k): v for k, v in id_map.items()},
             }
             with open(self._cache_path, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, indent=2)

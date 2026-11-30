@@ -16,6 +16,7 @@ from condebug import launch as launch_deadlock
 from presence import DiscordRPC
 from systray import create_tray_icon
 from hero_data import HeroDataStore
+from active_match import ActiveMatchPoller, detect_steam_account_id
 from updater import check_and_prompt as check_for_updates
 
 _FROZEN = getattr(sys, "_MEIPASS", None)
@@ -142,7 +143,9 @@ def find_deadlock_path(config: dict) -> Path | None:
 
     # Prefer paths with the actual game executable
     exe_candidates = [
+        Path("game") / "bin" / "win64" / "deadlock.exe",
         Path("game") / "bin" / "win64" / "project8.exe",
+        Path("game") / "bin" / "linuxsteamrt64" / "deadlock",
         Path("game") / "bin" / "linuxsteamrt64" / "project8",  # future native build
     ]
     for c in candidates:
@@ -192,6 +195,13 @@ class DeadlockRPC:
 
         self.watcher: LogWatcher | None = None
         self.watcher_thread: threading.Thread | None = None
+        self.active_match_poller: ActiveMatchPoller | None = None
+        self.active_match_thread: threading.Thread | None = None
+        self._steam_account_id: int | None = detect_steam_account_id(
+            self.config.get("steam_account_id")
+        )
+        if self._steam_account_id:
+            logger.info("Detected Steam account ID: %d", self._steam_account_id)
 
     def start(self) -> None:
         self.running = True
@@ -226,6 +236,27 @@ class DeadlockRPC:
         )
         self.watcher_thread.start()
 
+        # API fallback poller (activates automatically when console.log is unavailable)
+        if self.config.get("active_match_fallback", True):
+            self.active_match_poller = ActiveMatchPoller(
+                state=self.state,
+                hero_store=self._hero_store,
+                has_active_log=lambda: bool(self.watcher and self.watcher.has_active_log),
+                account_id_provider=self._resolve_account_id,
+                on_state_change=self._on_state_change,
+                api_url=self.config.get(
+                    "active_match_api_url",
+                    "https://api.deadlock-api.com/v1/matches/active",
+                ),
+                poll_interval=self.config.get("active_match_poll_interval_seconds", 20),
+            )
+            self.active_match_thread = threading.Thread(
+                target=self.active_match_poller.start,
+                daemon=True,
+                name="active-match-fallback",
+            )
+            self.active_match_thread.start()
+
         # periodic RPC refresh
         update_interval = self.config.get("update_interval_seconds", 5)
         refresh_thread = threading.Thread(
@@ -245,8 +276,19 @@ class DeadlockRPC:
                 logger.error("Refresh error: %s", e)
             time.sleep(interval)
 
+    def _resolve_account_id(self) -> int | None:
+        """Return Steam3 account_id from LogWatcher, startup detection, or live Steam lookup."""
+        if self.watcher and self.watcher.local_account_id:
+            self._steam_account_id = self.watcher.local_account_id
+            return self._steam_account_id
+        if not self._steam_account_id:
+            self._steam_account_id = detect_steam_account_id(self.config.get("steam_account_id"))
+        return self._steam_account_id
+
     def stop(self) -> None:
         self.running = False
+        if self.active_match_poller:
+            self.active_match_poller.stop()
         if self.watcher:
             self.watcher.stop()
         self.rpc.disconnect()

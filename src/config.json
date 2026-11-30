@@ -23,6 +23,11 @@
 
     "hero_image_mode": "url",
 
+    "active_match_fallback": true,
+    "active_match_api_url": "https://api.deadlock-api.com/v1/matches/active",
+    "active_match_poll_interval_seconds": 20,
+    "steam_account_id": "",
+
     "log_patterns": {
         "change_game_state":    "ChangeGameState:\\s+(\\w+)\\s+\\((\\d+)\\)",
         "hideout_lobby_state":  "\\[Hideout\\] Hideout Lobby Connection State:\\s+(\\w+)\\s+\\((-?\\d+)\\)",

@@ -32,6 +32,7 @@ class TestDynamicHeroFetching(unittest.TestCase):
     def test_parse_api_heroes_extracts_urls_and_aliases(self) -> None:
         sample = [
             {
+                "id": 6,
                 "class_name": "hero_atlas",
                 "name": "Abrams",
                 "player_selectable": True,
@@ -45,6 +46,7 @@ class TestDynamicHeroFetching(unittest.TestCase):
                 },
             },
             {
+                "id": 999,
                 "class_name": "hero_futurebot",
                 "name": "Future Bot",
                 "player_selectable": True,
@@ -59,6 +61,7 @@ class TestDynamicHeroFetching(unittest.TestCase):
             },
             {
                 # Disabled placeholder reusing a real hero's folder must NOT clobber aliases
+                "id": 1000,
                 "class_name": "hero_placeholder",
                 "name": "Placeholder",
                 "player_selectable": False,
@@ -71,13 +74,15 @@ class TestDynamicHeroFetching(unittest.TestCase):
                 },
             },
         ]
-        parsed, aliases = _parse_api_heroes(sample)
+        parsed, aliases, id_map = _parse_api_heroes(sample)
         self.assertIn("atlas", parsed)
         self.assertIn("futurebot", parsed)
         self.assertEqual(aliases.get("abrams"), "atlas")
         self.assertEqual(aliases.get("futurebot_v2"), "futurebot")
         self.assertEqual(aliases.get("futurebot"), None)  # already canonical
         self.assertNotIn("gen_man", aliases)
+        self.assertEqual(id_map.get(6), "atlas")
+        self.assertEqual(id_map.get(999), "futurebot")
 
     def test_live_api_fetch_and_cache_roundtrip(self) -> None:
         store = HeroDataStore(cache_dir=self.cache_dir)
