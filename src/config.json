@@ -5,7 +5,7 @@
 
     "console_log_relative_path": "game/citadel/console.log",
 
-    "process_names": ["project8.exe", "deadlock.exe", "project8"],
+    "process_names": ["deadlock.exe", "project8.exe", "deadlock", "project8"],
 
     "update_interval_seconds": 15,
 

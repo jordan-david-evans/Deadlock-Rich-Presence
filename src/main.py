@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import logging
+from logging.handlers import RotatingFileHandler
 import os
 import platform
 import re
@@ -34,7 +35,12 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(LOG_DIR / "deadlock_rpc.log", encoding="utf-8"),
+        RotatingFileHandler(
+            LOG_DIR / "deadlock_rpc.log",
+            maxBytes=2 * 1024 * 1024,
+            backupCount=2,
+            encoding="utf-8",
+        ),
     ],
 )
 logger = logging.getLogger("deadlock-rpc")
@@ -207,10 +213,10 @@ class DeadlockRPC:
         self.running = True
 
         logger.info("Connecting to Discord...")
-        if not self.rpc.connect():
-            logger.error("Could not connect to Discord. Is Discord running?")
-            sys.exit(1)
-        logger.info("✓ Connected to Discord")
+        if self.rpc.connect():
+            logger.info("Connected to Discord")
+        else:
+            logger.warning("Discord not running yet — will auto-connect when Discord starts.")
 
         if not self.console_log_path:
             logger.error("No console log path. Cannot continue.")
@@ -314,18 +320,41 @@ class DeadlockRPC:
         )
         self.rpc.update(state)
 
+def resolve_config_path(raw_path: str, exe_dir: Path = EXE_DIR, bundle_dir: Path = BUNDLE_DIR) -> Path:
+    """
+    Resolve a config path, preferring the user-editable file next to the
+    executable (`exe_dir`) before falling back to the bundled copy (`bundle_dir`).
+    """
+    p = Path(raw_path)
+    if p.is_absolute():
+        return p
+    external = exe_dir / p
+    if external.exists():
+        return external
+    return bundle_dir / p
+
+
+def _is_deadlock_running(process_names: list[str]) -> bool:
+    """Quick pre-launch check so we don't trigger a redundant Steam popup."""
+    probe = LogWatcher(
+        log_path=Path("."),
+        state=GameState(),
+        patterns={},
+        hideout_maps=[],
+        process_names=process_names,
+    )
+    return probe.is_game_running()
+
+
 def main():
-    config_path = sys.argv[1] if len(sys.argv) > 1 else "config.json"
+    raw_config = sys.argv[1] if len(sys.argv) > 1 else "config.json"
+    config_path = resolve_config_path(raw_config)
 
-    # Resolve relative to script directory
-    if not Path(config_path).is_absolute():
-        config_path = str(SCRIPT_DIR / config_path)
-
-    if not Path(config_path).exists():
+    if not config_path.exists():
         logger.error("Config not found: %s", config_path)
         sys.exit(1)
 
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         cfg = json.load(f)
     if cfg.get("discord_application_id", "").startswith("YOUR_"):
         logger.error("Set your Discord Application ID in config.json")
@@ -340,10 +369,14 @@ def main():
     except Exception as e:
         logger.debug("Update check error: %s", e)
 
-    # Launch Deadlock with -condebug (disable in config if you manage your own launch options)
+    # Launch Deadlock with -condebug (skip if already running or disabled in config)
     if cfg.get("launch_game", True):
-        logger.info("Launching Deadlock via Steam with -condebug...")
-        launch_deadlock()
+        proc_names = cfg.get("process_names", ["deadlock.exe", "project8.exe"])
+        if _is_deadlock_running(proc_names):
+            logger.info("Deadlock is already running — skipping Steam launch.")
+        else:
+            logger.info("Launching Deadlock via Steam with -condebug...")
+            launch_deadlock()
     else:
         logger.info("launch_game is disabled — make sure -condebug is in your Steam launch options.")
 

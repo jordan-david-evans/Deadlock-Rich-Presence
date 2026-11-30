@@ -61,6 +61,7 @@ class LogWatcher:
         self._local_account_id: int | None = None
         self._party_id: int | None = None
         self._party_members: set[int] = set()
+        self._last_matched_proc: str | None = None
 
     @property
     def has_active_log(self) -> bool:
@@ -94,7 +95,12 @@ class LogWatcher:
             except OSError:
                 return False
 
-        for proc_name in self.process_names:
+        ordered_procs = list(self.process_names)
+        if self._last_matched_proc in ordered_procs:
+            ordered_procs.remove(self._last_matched_proc)
+            ordered_procs.insert(0, self._last_matched_proc)
+
+        for proc_name in ordered_procs:
             try:
                 result = subprocess.run(
                     ["tasklist", "/FI", f"IMAGENAME eq {proc_name}", "/NH"],
@@ -104,6 +110,7 @@ class LogWatcher:
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
                 if proc_name.lower() in result.stdout.lower():
+                    self._last_matched_proc = proc_name
                     return True
             except Exception:
                 continue
