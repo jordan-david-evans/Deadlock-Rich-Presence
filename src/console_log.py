@@ -268,7 +268,7 @@ class LogWatcher:
         self._hero_window_open = True
 
     def _apply_hero_signal(self, hero_key: str) -> None:
-        hero_norm = hero_key.lower().replace("hero_", "")
+        hero_norm = self.state.normalize_hero_key(hero_key)
 
         if self.state.phase == GamePhase.SPECTATING:
             return

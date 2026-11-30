@@ -6,7 +6,7 @@
     <img src="https://img.shields.io/badge/using-pypresence-00bb88?style=flat-square&logo=discord">
   </a>
   <img src="https://img.shields.io/badge/platform-Windows%20%26%20Linux-lightgrey?style=flat-square">
-  <img src="https://img.shields.io/github/downloads/Jelloge/Deadlock-Rich-Presence/total?style=flat-square">
+  <img src="https://img.shields.io/github/downloads/jordan-david-evans/Deadlock-Rich-Presence/total?style=flat-square">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square">
 </p>
 <p align="center">
@@ -25,11 +25,11 @@ Shows your live in-game status on your Discord profile
 ## Installation
 
 ### Windows
-1. Download **DeadlockRPC-windows-x86_64.zip** from the [latest release](https://github.com/Jelloge/Deadlock-Rich-Presence/releases/latest)
+1. Download **DeadlockRPC-windows-x86_64.zip** from the [latest release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest)
 2. Extract and run **DeadlockRPC.exe**,  it will show up in your system tray
 
 ### Linux
-1. Download **DeadlockRPC-linux-x86_64.zip** from the [latest release](https://github.com/Jelloge/Deadlock-Rich-Presence/releases/latest)
+1. Download **DeadlockRPC-linux-x86_64.zip** from the [latest release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest)
 2. Extract and run:
 ```bash
 unzip DeadlockRPC-linux-x86_64.zip
@@ -50,7 +50,7 @@ Make sure `-condebug` is in your Steam launch options for Deadlock (the app need
 If you prefer to run from source instead of using the pre-built binary:
 
 ```bash
-git clone https://github.com/Jelloge/Deadlock-Rich-Presence.git
+git clone https://github.com/jordan-david-evans/Deadlock-Rich-Presence.git
 cd Deadlock-Rich-Presence
 pip install -r requirements.txt
 cd src
@@ -78,6 +78,7 @@ Your antivirus MAY flag this application as malware. This is a known issue w/ ex
 
 ## Changelog
 
+- **Fully Dynamic Heroes & Portraits (v1.6)** Switched to the live `api.deadlock-api.com/v1/assets/heroes` endpoint and Discord Rich Presence external image URLs (`icon_hero_card`) so new and future heroes display their real names, hideout flavour text, VMDL aliases, and portraits automatically without manual Discord Developer Portal uploads. Added automatic background refresh when an unrecognized hero appears in `console.log`, plus a **Refresh Hero Data** system tray option
 - **Auto-Update** The app checks GitHub for new releases on startup and prompts you to update
 - **Linux Support** Full Linux support via Proton. Game detection, Steam library paths, and system tray all work on Linux
 - **Dynamic Hero Data** Integrates with `deadlock-api.com`. Hero names are fetched automatically so new heroes work instantly without manual code updates
@@ -87,10 +88,9 @@ Your antivirus MAY flag this application as malware. This is a known issue w/ ex
 - **Party Tracking** Real party size tracking using GC party events. Party size now reflects actual members instead of being capped at 2
 - **Steam Path Detection** Added Windows Registry lookup so the app finds Deadlock regardless of where Steam is installed
 
-## Future Changes
+## Credits
 
-- Upload new unreleased hero assets to the Discord app (names work via API, but images still require manual Dev Portal uploads)
-- Localization
+Forked from [Jelloge/Deadlock-Rich-Presence](https://github.com/Jelloge/Deadlock-Rich-Presence).
 
 ## Known Bugs
 

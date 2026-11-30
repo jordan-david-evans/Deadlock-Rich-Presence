@@ -165,7 +165,12 @@ class DeadlockRPC:
 
         # Load hero data from API (or cache)
         exe_dir = EXE_DIR
-        self._hero_store = HeroDataStore(cache_dir=exe_dir / "cache")
+        self._hero_store = HeroDataStore(
+            cache_dir=exe_dir / "cache",
+            api_urls=self.config.get("hero_api_urls"),
+            image_mode=self.config.get("hero_image_mode", "url"),
+            on_refresh=self._on_heroes_refreshed,
+        )
         self._hero_store.load()
         set_hero_store(self._hero_store)
 
@@ -246,6 +251,17 @@ class DeadlockRPC:
             self.watcher.stop()
         self.rpc.disconnect()
         logger.info("Stopped.")
+
+    def refresh_heroes(self) -> bool:
+        """Manually refresh hero metadata from the API (e.g. from the tray menu)."""
+        return self._hero_store.refresh()
+
+    def _on_heroes_refreshed(self) -> None:
+        """Re-resolve active hero and push updated Discord presence after an API refresh."""
+        if self.state.hero_key:
+            self.state.hero_key = self.state.normalize_hero_key(self.state.hero_key)
+        if self.running:
+            self.rpc.update(self.state)
 
     def _on_state_change(self, state: GameState) -> None:
         hero = state.hero_display_name or "—"

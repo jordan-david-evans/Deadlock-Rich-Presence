@@ -16,8 +16,8 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-GITHUB_REPO = "Jelloge/Deadlock-Rich-Presence"
-CURRENT_VERSION = "1.5"
+GITHUB_REPO = "jordan-david-evans/Deadlock-Rich-Presence"
+CURRENT_VERSION = "1.6"
 
 # Whether we're running as a PyInstaller binary
 _FROZEN = getattr(sys, "_MEIPASS", None) is not None
