@@ -1,0 +1,29 @@
+Deadlock Rich Presence — Quick Start
+====================================
+
+Windows:
+  1. Make sure Discord is open (or open it anytime — the app connects automatically).
+  2. Double-click DeadlockRPC.exe.
+     It runs quietly in your bottom-right system tray (near the clock).
+  3. Play Deadlock! Your hero, portrait, mode, and timer will appear on Discord.
+
+Linux:
+  1. Open a terminal in this folder and run:
+       chmod +x DeadlockRPC
+       ./DeadlockRPC
+  2. Make sure Discord is open (it connects automatically).
+
+Recommended (takes 10 seconds — enables instant Hideout & Queue status):
+  1. Open Steam and right-click Deadlock -> Properties -> General -> Launch Options
+  2. Type:  -condebug
+  3. Close the window and launch Deadlock normally.
+
+  (If you skip -condebug, live public matches will still show automatically
+   via the Deadlock Live Match API.)
+
+Tray Controls:
+  Right-click the Deadlock icon in your system tray to:
+  - Show Status
+  - Refresh Hero Data (if a brand-new hero just released)
+  - Open Log
+  - Quit

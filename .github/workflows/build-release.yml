@@ -1,6 +1,9 @@
 name: Build and Release
 
 on:
+  push:
+    tags:
+      - "v*"
   release:
     types: [created]
 
@@ -48,6 +51,7 @@ jobs:
           Copy-Item dist/DeadlockRPC.exe release/DeadlockRPC/
           Copy-Item src/config.json release/DeadlockRPC/
           Copy-Item src/favicon.ico release/DeadlockRPC/
+          Copy-Item docs/HOW_TO_USE.txt release/DeadlockRPC/
           Compress-Archive -Path release/DeadlockRPC -DestinationPath ${{ matrix.zip_name }}
 
       - name: Prepare release zip (Linux)
@@ -57,10 +61,44 @@ jobs:
           cp dist/DeadlockRPC release/DeadlockRPC/
           cp src/config.json release/DeadlockRPC/
           cp src/favicon.ico release/DeadlockRPC/
+          cp docs/HOW_TO_USE.txt release/DeadlockRPC/
           chmod +x release/DeadlockRPC/DeadlockRPC
           cd release && zip -r ../${{ matrix.zip_name }} DeadlockRPC
 
-      - name: Upload to release
+      - name: Publish release & upload binaries
         uses: softprops/action-gh-release@v2
         with:
+          name: "Deadlock Rich Presence ${{ github.ref_name }}"
+          body: |
+            ## How to Install (No Coding Required)
+
+            ### Windows
+            1. Scroll down to **Assets** and download **`DeadlockRPC-windows-x86_64.zip`**.
+            2. Right-click the `.zip` file → **Extract All**.
+            3. Open the extracted folder and double-click **`DeadlockRPC.exe`**.
+               It runs quietly in your **system tray** (bottom-right near the clock) and connects to Discord automatically.
+
+            ### Linux
+            1. Download **`DeadlockRPC-linux-x86_64.zip`** from **Assets** below.
+            2. Unzip and run:
+               ```bash
+               chmod +x DeadlockRPC && ./DeadlockRPC
+               ```
+
+            ### Optional (Recommended for Instant Hideout & Queue Status)
+            In Steam, right-click **Deadlock** → **Properties** → **Launch Options** and add:
+            ```
+            -condebug
+            ```
+            *(Even without `-condebug`, live public matches will still appear on Discord automatically via the Deadlock API fallback.)*
+
+            ---
+
+            ### What's Included in ${{ github.ref_name }}
+            - **Works with every new hero automatically** — Hero names, portraits, hideout flavour text, and aliases are fetched live from `api.deadlock-api.com`.
+            - **Automatic Live Match API Fallback** — Works even if Deadlock is launched without `-condebug`.
+            - **Auto-Reconnect** — Automatically reconnects if Discord is opened later or restarted.
+            - **Easy Tray Controls** — Right-click the tray icon to check status, refresh hero data, open logs, or quit.
+
+            > **Note on Windows SmartScreen / Antivirus:** Because this is an unsigned free open-source tool packaged with PyInstaller, Windows may show *"Windows protected your PC"*. Click **More info → Run anyway** (or inspect and run the Python source directly).
           files: ${{ matrix.zip_name }}
