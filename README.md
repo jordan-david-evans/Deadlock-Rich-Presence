@@ -1,126 +1,175 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/6d562252-a7e6-44ab-bfeb-8a753469b117" width="700" alt="Deadlock Rich Presence">
-</p>
+<div align="center">
 
-<h1 align="center">Deadlock Rich Presence</h1>
+<img src="assets/deadlock_logo.png" width="110" alt="Deadlock Logo" />
 
-<p align="center">
-  <a href="https://github.com/qwertyquerty/pypresence">
-    <img src="https://img.shields.io/badge/using-pypresence-00bb88?style=flat-square&logo=discord" alt="Using pypresence">
-  </a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%26%20Linux-lightgrey?style=flat-square" alt="Windows and Linux">
-  <img src="https://img.shields.io/badge/heroes-auto--synced-8b5cf6?style=flat-square" alt="Auto-synced heroes">
-  <a href="https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest">
-    <img src="https://img.shields.io/github/downloads/jordan-david-evans/Deadlock-Rich-Presence/total?style=flat-square" alt="Downloads">
-  </a>
-  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License">
-</p>
+# Deadlock Rich Presence
 
-<p align="center">
-  Live Discord Rich Presence for Valve's <a href="https://store.steampowered.com/app/1422450/Deadlock/">Deadlock</a>.<br>
-  Shows your current hero, portrait, game mode, party size, hideout status, and match timer — automatically staying up to date with every new hero Valve releases.
-</p>
+**Live, zero-maintenance Discord Rich Presence for Valve's [Deadlock](https://store.steampowered.com/app/1422450/Deadlock/).**
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/bb411785-66f4-43ce-8c9e-d979f6ca7e96" height="140" alt="Sandbox presence">
-  <img src="https://github.com/user-attachments/assets/1d872c8d-a10f-4807-89ea-3f5327471e4b" height="140" alt="Hideout presence"><br>
-  <img src="https://github.com/user-attachments/assets/52f40fe4-fd2a-4abf-b404-280c84a50d8e" height="140" alt="Street Brawl presence">
-  <img src="https://github.com/user-attachments/assets/112f40b9-d8d4-40f2-afa1-9f950a7ab438" height="140" alt="Spectating presence">
-</p>
+Automatically syncs hero names, portraits, hideout flavour text, and aliases from the live Deadlock API — so every new hero works on day one without manual updates.
 
----
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-2b3137?style=for-the-badge&logo=steam&logoColor=white)](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](#from-source)
+[![Heroes](https://img.shields.io/badge/Heroes-100%25%20Dynamic-8b5cf6?style=for-the-badge&logo=discord&logoColor=white)](#how-it-works)
+[![License](https://img.shields.io/badge/License-GPL--3.0-16a34a?style=for-the-badge)](LICENSE)
 
-## What's New in This Fork
+[Features](#features) · [Preview](#preview) · [Install](#install) · [How It Works](#how-it-works) · [Configuration](#configuration)
 
-- **Works with every hero update automatically** — Hero names, portraits, hideout flavour text, and internal aliases are pulled straight from the live [Deadlock API](https://deadlock-api.com/). No waiting for manual app updates or Discord asset uploads when new heroes drop.
-- **Instant refresh on new patches** — If a brand-new hero shows up in-game, the app automatically refreshes hero data in the background (or anytime via **Refresh Hero Data** in the system tray).
-- **Live Match API fallback** — If Deadlock is launched without `-condebug`, the app automatically falls back to the Deadlock Live Match API using your Steam account so public matches still appear on Discord.
-- **Full game-state coverage** — Tracks Main Menu, Hideout, Queue, Standard (6v6), Ranked, Street Brawl (4v4), Sandbox, Bot Matches, Private Lobbies, Spectating, and Party Size.
-- **100% VAC-safe & lightweight** — Never touches game memory. Runs quietly in the system tray on Windows and Linux (Proton), with an offline fallback built in.
+<br />
+
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/baba_card.png" width="72" alt="Baba" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nurse_card.png" width="72" alt="Nurse Harrow" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/artist_card.png" width="72" alt="Violet" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chessmaster_card.png" width="72" alt="Solomon" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/ratking_card.png" width="72" alt="Rat King" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/unicorn_card.png" width="72" alt="Celeste" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/familiar_card.png" width="72" alt="Rem" />
+<img src="https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/werewolf_card.png" width="72" alt="Silver" />
+
+<sub><i>Portraits fetched live from Deadlock API — new heroes appear automatically on patch day.</i></sub>
+
+</div>
 
 ---
 
-## Quick Start
+## Features
 
-### Windows
-1. Download **DeadlockRPC-windows-x86_64.zip** from the [latest release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest).
-2. Extract and run **DeadlockRPC.exe** — it will sit in your system tray.
-
-### Linux
-1. Download **DeadlockRPC-linux-x86_64.zip** from the [latest release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest).
-2. Extract and run:
-```bash
-unzip DeadlockRPC-linux-x86_64.zip
-cd DeadlockRPC
-chmod +x DeadlockRPC
-./DeadlockRPC
-```
-
-### Recommended: Enable `-condebug` in Steam
-For instant updates across **every** state (including Hideout, Queue, and Sandbox), add `-condebug` to Deadlock's Steam Launch Options:
-
-1. Right-click **Deadlock** in Steam → **Properties** → **General** → **Launch Options**
-2. Add `-condebug` (e.g. `-console -condebug`)
-
-<img width="460" alt="Steam launch options" src="https://github.com/user-attachments/assets/21aaf748-3f15-41de-9479-d48b3b8eba6d" />
-
-> **No `-condebug`?** No problem — the app will automatically fall back to polling active public matches via the Deadlock API while Deadlock is running, and seamlessly switch back to `console.log` whenever `-condebug` is enabled.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Auto-Synced Heroes & Portraits</h3>
+      Pulls hero names, hideout flavour text, VMDL aliases, and high-res card portraits directly from <code>api.deadlock-api.com</code>. No Discord Developer Portal uploads required when Valve adds new characters.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Hybrid Log + Live API Fallback</h3>
+      Tails <code>console.log</code> for instant (&lt;1s) updates across Hideout, Queue, Sandbox, and Matches — and automatically falls back to <code>/v1/matches/active</code> if Deadlock is launched without <code>-condebug</code>.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Zero-Wait Patch Support</h3>
+      Detects unrecognized heroes in real time and refreshes hero metadata in the background without restarting. Also includes a one-click <b>Refresh Hero Data</b> option in the system tray.
+    </td>
+    <td width="50%" valign="top">
+      <h3>VAC-Safe, Offline-Ready & Cross-Platform</h3>
+      Never reads or injects into game memory. Ships with an embedded fallback for all 44 playable heroes and runs quietly in the tray on Windows and Linux (Proton).
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Running from Source
+## Preview
 
-Requires Python 3.10+.
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/1d872c8d-a10f-4807-89ea-3f5327471e4b" height="135" alt="Hideout" /><br />
+      <sub><b>Hideout</b> — Hero-specific flavour text</sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/bb411785-66f4-43ce-8c9e-d979f6ca7e96" height="135" alt="Sandbox" /><br />
+      <sub><b>Sandbox</b> — Live hero swapping</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/52f40fe4-fd2a-4abf-b404-280c84a50d8e" height="135" alt="Street Brawl" /><br />
+      <sub><b>In Match</b> — Mode, hero, party & timer</sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/112f40b9-d8d4-40f2-afa1-9f950a7ab438" height="135" alt="Spectating" /><br />
+      <sub><b>Spectating</b> — Broadcast detection</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## Install
+
+### Pre-Built Release (Recommended)
+
+| Platform | Steps |
+| --- | --- |
+| **Windows** | 1. Download `DeadlockRPC-windows-x86_64.zip` from [Latest Release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest)<br />2. Extract and run `DeadlockRPC.exe` (minimizes to system tray) |
+| **Linux** | 1. Download `DeadlockRPC-linux-x86_64.zip` from [Latest Release](https://github.com/jordan-david-evans/Deadlock-Rich-Presence/releases/latest)<br />2. Extract, `chmod +x DeadlockRPC`, and run `./DeadlockRPC` |
+
+> [!TIP]
+> **Best experience — add `-condebug` to Steam Launch Options:**
+> Steam → right-click **Deadlock** → **Properties** → **Launch Options** → add `-condebug` (e.g. `-console -condebug`).
+> This enables instant updates for **Hideout, Queue, Sandbox, Bot Matches, Private Lobbies, and Matches**.
+
+> [!NOTE]
+> **Running without `-condebug`?**
+> DeadlockRPC automatically detects your signed-in Steam account and falls back to polling `api.deadlock-api.com/v1/matches/active` every 20 seconds so live public matches still show on Discord. As soon as `console.log` is detected, it seamlessly switches back to local tracking.
+
+### From Source
+
+Requires **Python 3.10+**.
 
 ```bash
 git clone https://github.com/jordan-david-evans/Deadlock-Rich-Presence.git
 cd Deadlock-Rich-Presence
 pip install -r requirements.txt
-cd src
-python main.py
+python src/main.py
 ```
 
 <details>
-<summary>Building a standalone executable & running tests</summary>
+<summary><b>Build standalone binary & run tests</b></summary>
 
-Build a single-file binary (`dist/DeadlockRPC.exe` on Windows, `dist/DeadlockRPC` on Linux):
 ```bash
+# Run unit & integration tests
+python -m unittest discover -s tests -v
+
+# Build standalone executable (dist/DeadlockRPC.exe or dist/DeadlockRPC)
 pip install pyinstaller
 python build.py
 ```
-
-Run the test suite:
-```bash
-python -m unittest discover -s tests -v
-```
-
-</details>
-
-<details>
-<summary>Configuration options (<code>src/config.json</code>)</summary>
-
-| Setting | Default | Description |
-| --- | --- | --- |
-| `launch_game` | `true` | Automatically launch Deadlock via Steam on startup. Set to `false` if you launch the game yourself. |
-| `hero_image_mode` | `"url"` | `"url"` loads dynamic portrait URLs from the Deadlock API; `"asset"` uses legacy Discord asset keys. |
-| `active_match_fallback` | `true` | Falls back to `/v1/matches/active` when `console.log` isn't available. |
-| `active_match_poll_interval_seconds` | `20` | How often (in seconds) the fallback API checks for an active match. |
-| `steam_account_id` | `""` | Optional Steam3 / SteamID64 override for the API fallback (auto-detected from Steam by default). |
-
-</details>
-
-<details>
-<summary>How it works under the hood</summary>
-
-- **Hero Sync (`src/hero_data.py`)**: Fetches hero names, hideout flavour text, portrait URLs, numeric IDs, and VMDL model folder aliases from `api.deadlock-api.com/v1/assets/heroes` and caches them locally for 24 hours.
-- **Log Watcher (`src/console_log.py`)**: Tails Deadlock's `game/citadel/console.log` in real time to detect heroes, modes, maps, and party size without reading process memory.
-- **API Fallback (`src/active_match.py`)**: Reads your signed-in Steam account ID from the Windows Registry or `loginusers.vdf` and polls `api.deadlock-api.com/v1/matches/active` whenever `console.log` is unavailable.
 
 </details>
 
 ---
 
-## Notes & Credits
+## How It Works
 
-- **Antivirus**: PyInstaller executables can occasionally trigger false positives. You can always inspect the code and run directly from source or build locally with `python build.py`.
-- **Credits**: Forked from [Jelloge/Deadlock-Rich-Presence](https://github.com/Jelloge/Deadlock-Rich-Presence). Hero and match data powered by [Deadlock API](https://deadlock-api.com/).
+```mermaid
+flowchart LR
+    Game["Deadlock"] -->|"-condebug"| Log["console.log\n(Instant Local Tracker)"]
+    Game -.->|"No -condebug"| Steam["Steam Account ID\n(Registry / loginusers.vdf)"]
+    Steam -.-> ActiveAPI["Deadlock API\n/v1/matches/active"]
+    HeroAPI["Deadlock API\n/v1/assets/heroes"] --> Store["HeroDataStore\n(24h Cache + Auto-Refresh)"]
+    Log --> State["GameState"]
+    ActiveAPI -.-> State
+    Store --> State
+    State --> Discord["Discord Rich Presence\n(Name · Portrait URL · Mode · Timer)"]
+```
+
+- **Local Log Watcher** (`src/console_log.py`) parses Deadlock's `console.log` for real-time phase, hero, map, mode, and party transitions.
+- **Dynamic Hero Store** (`src/hero_data.py`) fetches hero names, hideout text, direct portrait URLs, numeric IDs, and VMDL model folder aliases from `api.deadlock-api.com/v1/assets/heroes`.
+- **Active Match Fallback** (`src/active_match.py`) polls `api.deadlock-api.com/v1/matches/active` whenever `console.log` isn't available and yields immediately once it is.
+
+---
+
+## Configuration
+
+Edit `src/config.json` (or `config.json` next to the executable) to customize behavior:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `launch_game` | `true` | Launch Deadlock via Steam on startup (`false` if you launch it manually). |
+| `hero_image_mode` | `"url"` | `"url"` uses live HTTPS portrait URLs; `"asset"` uses legacy Discord asset keys. |
+| `hero_api_urls` | `["https://api.deadlock-api.com/v1/assets/heroes?language=english"]` | Endpoints for dynamic hero metadata. |
+| `active_match_fallback` | `true` | Enable `/v1/matches/active` fallback when `console.log` is unavailable. |
+| `active_match_poll_interval_seconds` | `20` | Polling interval (seconds) for the active-match fallback. |
+| `steam_account_id` | `""` | Optional Steam3 / SteamID64 / `[U:1:...]` override (auto-detected if blank). |
+
+---
+
+## Credits & Disclaimer
+
+- **Antivirus notice**: PyInstaller-bundled executables can occasionally trigger false positives. You can inspect the source, run directly with Python, or build your own binary via `python build.py`.
+- **Credits**: Forked from [Jelloge/Deadlock-Rich-Presence](https://github.com/Jelloge/Deadlock-Rich-Presence). Live hero & match data powered by [Deadlock API](https://deadlock-api.com/).
+- **License**: [GPL-3.0](LICENSE)
